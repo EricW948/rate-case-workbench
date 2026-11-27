@@ -73,16 +73,16 @@ def test_bridge_absent_for_asked_only_case(db):
 
 def test_milestones_seed_and_startup_idempotent(db):
     """Seed path and production path (startup migration, run twice) each
-    yield exactly the thirteen Phase 1 milestones, no duplicates."""
+    yield exactly the nineteen Phase 1 milestones, no duplicates."""
     import main
     from models import Milestone
     seed.seed()
     db.expire_all()
-    assert db.query(Milestone).count() == 13
+    assert db.query(Milestone).count() == 19
     main.startup()
     main.startup()
     db.expire_all()
-    assert db.query(Milestone).count() == 13
+    assert db.query(Milestone).count() == 19
     m = db.query(Milestone).filter(
         Milestone.due_date == "2026-11-12",
         Milestone.label.like("%Room 11-A%")).first()
@@ -103,7 +103,7 @@ def test_deadlines_page_and_dashboard(db):
         d = client.get("/")
         assert d.status_code == 200
         assert "Upcoming deadlines" in d.text
-        assert "2026-11-12" in d.text
+        assert "2026-11-30" in d.text
 
 
 def test_upcoming_deadlines_sorted(db):
@@ -114,9 +114,10 @@ def test_upcoming_deadlines_sorted(db):
     assert len(ups) == 5
     dates = [u["date"] for u in ups]
     assert dates == sorted(dates)
-    # Nearest dated item as of the Nov 6 refresh: AES 26-0974 testimony
-    # due 11/09. This assertion ages as dates pass (see Phase 1 notes).
-    assert dates[0] == "2026-11-09"
+    # Nearest dated item as of the Nov 17 refresh: FirstEnergy 26-0347
+    # Staff report due 11/30. This assertion ages as dates pass (see
+    # Phase 1 notes).
+    assert dates[0] == "2026-11-30"
 
 
 def test_benchmark_coverage_names_the_gap(db):

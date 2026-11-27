@@ -18,6 +18,7 @@ from models import Utility, ServiceArea, Case, ThreeWayPosition, TariffRider, Do
 TICKERS = {
     "AES Ohio": "NYSE: AES",
     "AEP Ohio": "Nasdaq: AEP",
+    "AEP Ohio Transmission Company": "Nasdaq: AEP",
     "Duke Energy Ohio (Electric)": "NYSE: DUK",
     "Duke Energy Ohio (Gas)": "NYSE: DUK",
     "FirstEnergy": "NYSE: FE",
@@ -28,6 +29,7 @@ TICKERS = {
 PARENTS = {
     "AES Ohio": "AES Corporation",
     "AEP Ohio": "American Electric Power",
+    "AEP Ohio Transmission Company": "American Electric Power",
     "Duke Energy Ohio (Electric)": "Duke Energy",
     "Duke Energy Ohio (Gas)": "Duke Energy",
     "FirstEnergy": "FirstEnergy Corp.",
@@ -91,8 +93,13 @@ PHASE1_MILESTONES = [
     ("26-0974-EL-SSO", "Testimony in support of stipulation due", "2026-11-09", "testimony", "Stipulation and Recommendation filed 11/05/2026; ALJ Entry orders supporting testimony by 11/09/2026."),
     ("26-0974-EL-SSO", "Evidentiary hearing (10 AM, Room 11-A)", "2026-11-12", "hearing", "AES SSO evidentiary hearing."),
     ("26-0755-EL-ATA", "Replies and interventions due", "2026-11-12", "comments", "Duke Rate DC replies and interventions due."),
+    ("26-0965-GA-AIR", "Supplemental documentation filed (EJO-4/EJO-5, corrected Exhibit F Attachment 1, TLS-3)", "2026-11-16", "filing", "Filed 11/16/2026 by Eric B. Gallon for Columbia Gas of Ohio — six Gallon filings: Confidential Attachment EJO-4 and EJO-5; Confidential Rate of Return Summary Schedules D-1.B through D-5.B; Confidential Application — Exhibit F Attachment 1; Confidential Testimony — Attachment TLS-3 (Shaeffer); public versions of Exhibit F Attachment 1 and NiSource Schedule Ds. Also filed 11/16/2026 by Matthew R. Pritchard for Columbia: Supplemental Information for Schedules B-3.2, B-3.3, B-4, C-3.2, C-3.3, C-3.5, C-3.6, E-3.3, E-4.1, E-4.2 and Schedules E-2.2 and E-2.3. Verified on DIS 11/17/2026; Pritchard filings verified on DIS 11/20/2026."),
+    ("25-1097-GA-AIR", "Post-hearing reply briefs filed", "2026-11-20", "filing", "OCC Reply Brief in Opposition to the Stipulation (19 pp.); Enbridge Post-Hearing Reply Brief (56 pp.); NOPEC Reply Brief (16 pp.); Staff Reply Brief (24 pp.). Verified on DIS 11/20/2026."),
+    ("26-0505-EL-FOR", "Notice of intent to intervene due", "2026-11-23", "deadline", "Per ALJ Entry 10/14/2026 (Fayne). Verified on DIS 11/20/2026."),
+    ("26-0347-EL-AIR", "PUCO Staff report due", "2026-11-30", "deadline", "Per July 1, 2026 ALJ Entry (DocID e6d8d067-4428-4042-8b54-3bc709c57e00). Not yet filed as of 11/17/2026. Verified on DIS 11/17/2026."),
     ("26-0132-EL-AIR", "Local public hearing \u2014 Middletown (6 PM)", "2026-12-01", "hearing", "Duke Energy Ohio (Electric) local public hearing."),
     ("26-0347-EL-AIR", "Local public hearing \u2014 Cleveland (5 PM)", "2026-12-02", "hearing", "Lausche State Office Building, Plaza Level, 615 W. Superior Ave., Cleveland. ALJ Entry 11/05/2026."),
+    ("26-0505-EL-FOR", "Motions to intervene due", "2026-12-07", "deadline", "Per ALJ Entry 10/14/2026 (Fayne). Verified on DIS 11/20/2026."),
     ("26-0347-EL-AIR", "Local public hearing \u2014 Akron (5 PM)", "2026-12-09", "hearing", "Akron-Summit County Public Library, 60 S. High St., Akron. ALJ Entry 11/05/2026."),
     ("26-0132-EL-AIR", "Local public hearings \u2014 Cincinnati/Hamilton (12:30 PM and 6 PM)", "2026-12-10", "hearing", "Duke Energy Ohio (Electric) local public hearings."),
     ("26-0505-EL-FOR", "Intervenor testimony due", "2026-12-14", "testimony", "AES forecast intervenor testimony due."),
@@ -101,6 +108,7 @@ PHASE1_MILESTONES = [
     ("26-0505-EL-FOR", "Staff testimony due", "2027-01-05", "testimony", "AES forecast Staff testimony due."),
     ("26-0505-EL-FOR", "Evidentiary hearing", "2027-01-12", "hearing", "AES forecast evidentiary hearing."),
     ("26-0132-EL-AIR", "Evidentiary hearing", "2027-01-20", "hearing", "Docket states no start time; 10 AM is the standard PUCO start \u2014 verify."),
+    ("26-0347-EL-AIR", "Evidentiary hearing commences", "2027-03-01", "hearing", "ALJ Entry 11/05/2026."),
 ]
 
 
@@ -365,6 +373,94 @@ SWEEP_TIER2 = [
      "Annual report of pipeline safety program deferred expenses, filed "
      "05/29/2026; Staff Review and Recommendation 08/27/2026. "
      "DIS open date 05/29/2026."),
+]
+
+
+# Nov 17, 2026 DIS new-case sweep (Advanced Search, open dates
+# 11/14–11/17/2026; verified live ~3:35 PM ET): 12 in-scope new
+# proceedings. Same Tier 2 pattern as SWEEP_TIER2 — case rows only,
+# milestones-only, no rate-case build; dates below are DIS "open dates",
+# NOT filing dates, so Case.date_filed stays blank, never inferred. No
+# upcoming hearing/testimony/comment dates were stated in DIS for these
+# dockets as of the sweep. Companion dockets are standalone rows (each
+# is a separate DIS case) with the companion relationship stated in the
+# notes. The PIPP cases are one rider proposal per utility, docketed
+# under separate purpose codes (PIP/ATA/AAM). (docket, utility name,
+# notes)
+SWEEP_TIER2_NOV17 = [
+    ("26-1108-EL-BLN", "AES Ohio",
+     "Tier 2 docket record — milestones only, no rate-case build. "
+     "Application for a Certificate of Environmental Compatibility and "
+     "Public Need for the Darby to Meadow 138 kV Transmission Line "
+     "Project (Parts 1–4), filed by Robert J. Adams. "
+     "DIS open date 11/16/2026. Verified on DIS 11/17/2026."),
+    ("26-1156-EL-ATA", "Duke Energy Ohio (Electric)",
+     "Tier 2 docket record — milestones only, no rate-case build. "
+     "Application to Amend its Pole Attachment Tariff, filed by Emily "
+     "Olive. DIS open date 11/16/2026. Verified on DIS 11/17/2026."),
+    ("26-1163-EL-CSS", "AES Ohio",
+     "Tier 2 docket record — milestones only, no rate-case build. "
+     "Complaint: Virginia A. Townsend v. AES Ohio, alleged unfair and "
+     "unjust billing practices. DIS open date 11/16/2026. Verified on "
+     "DIS 11/17/2026."),
+    ("26-1165-EL-PIP", "AEP Ohio",
+     "Tier 2 docket record — milestones only, no rate-case build. "
+     "Application for Approval of the Proposed Percentage of Income "
+     "Payment Plan (PIPP) Rider, filed by Steven T. Nourse. Companion "
+     "accounting-authority docket 26-1166-EL-AAM (same PIPP Rider "
+     "application). Ohio Energy Group filed motions to intervene "
+     "11/17/2026. DIS open date 11/16/2026. Verified on DIS 11/17/2026."),
+    ("26-1166-EL-AAM", "AEP Ohio",
+     "Tier 2 docket record — milestones only, no rate-case build. "
+     "Accounting-authority companion to 26-1165-EL-PIP (AEP Ohio PIPP "
+     "Rider application); application to change accounting methods. "
+     "DIS open date 11/16/2026. Verified on DIS 11/17/2026."),
+    ("26-1169-EL-PIP", "AES Ohio",
+     "Tier 2 docket record — milestones only, no rate-case build. "
+     "Application to Adjust its Percentage of Income Payment Plan "
+     "(PIPP) Rider and for Approval of Tariff Amendments and "
+     "Accounting Authority, filed by Christopher C. Hollon. Companion "
+     "dockets: 26-1170-EL-ATA (tariff approval) and 26-1171-EL-AAM "
+     "(accounting authority), same PIPP application. Ohio Energy Group "
+     "filed motions to intervene 11/17/2026. DIS open date 11/16/2026. "
+     "Verified on DIS 11/17/2026."),
+    ("26-1170-EL-ATA", "AES Ohio",
+     "Tier 2 docket record — milestones only, no rate-case build. "
+     "Tariff-approval companion to 26-1169-EL-PIP (AES Ohio PIPP Rider "
+     "application). DIS open date 11/16/2026. Verified on DIS 11/17/2026."),
+    ("26-1171-EL-AAM", "AES Ohio",
+     "Tier 2 docket record — milestones only, no rate-case build. "
+     "Accounting-authority companion to 26-1169-EL-PIP (AES Ohio PIPP "
+     "Rider application). DIS open date 11/16/2026. Verified on DIS "
+     "11/17/2026."),
+    ("26-1167-EL-BLN", "AEP Ohio",
+     "Tier 2 docket record — milestones only, no rate-case build. "
+     "Pre-Application Notification Letter for a Certificate of "
+     "Environmental Compatibility and Public Need for the "
+     "Stuart–Beatty (A) 345kV Transmission Line Adjustment Project, "
+     "filed by Jared M. Klaus. DIS open date 11/17/2026. Verified on "
+     "DIS 11/17/2026."),
+    ("26-1168-EL-BNR", "AEP Ohio",
+     "Tier 2 docket record — milestones only, no rate-case build. "
+     "Pre-Application Notification of the Construction Notice for a "
+     "Certificate of Environmental Compatibility and Public Need for "
+     "the Stuart–Point O 345kV Transmission Line Adjustment Project, "
+     "filed by Jared M. Klaus. DIS open date 11/17/2026. Verified on "
+     "DIS 11/17/2026."),
+    ("26-1177-GA-CSS", "Enbridge Gas Ohio",
+     "Tier 2 docket record — milestones only, no rate-case build. "
+     "Complaint: Robert Boyd v. The East Ohio Gas Company d/b/a "
+     "Enbridge Gas Ohio, alleged unfair and unjust billing practices. "
+     "DIS open date 11/17/2026. Verified on DIS 11/17/2026."),
+    ("26-1078-EL-BNR", "AEP Ohio Transmission Company",
+     "Tier 2 docket record — milestones only, no rate-case build. "
+     "AEP Ohio Transmission Company, Inc. — a separate legal entity "
+     "from Ohio Power Company d/b/a AEP Ohio (distribution utility). "
+     "Pre-Application Notification Letter for a Certificate of "
+     "Environmental Compatibility and Public Need for the Kiber "
+     "Temporary 138 kV Switch Project; expedited review requested, "
+     "filed by Lawrence B. Hughes. DIS open date 11/17/2026. "
+     "Verified on DIS 11/17/2026."),
 ]
 
 
@@ -644,6 +740,10 @@ def seed():
 
     # ---- Utilities & service areas ----
     aep = get_or_create_utility(db, "AEP Ohio")
+    # Separate legal entity from Ohio Power Company d/b/a AEP Ohio
+    # (distribution utility); carries the AEP transmission-company cases
+    # such as 26-1078-EL-BNR.
+    aep_trans = get_or_create_utility(db, "AEP Ohio Transmission Company")
     # Duke Energy Ohio is split into separate gas and electric utilities.
     # The pre-split "Duke Energy Ohio" row (electric cases) is renamed in place.
     old_duke = db.query(Utility).filter(Utility.name == "Duke Energy Ohio").first()
@@ -1138,6 +1238,29 @@ def seed():
                                  "typical 10 mcf bill estimated at $137.56 vs $122.77 today. "
                                  "~1.5M customers in 61 counties. OCC and OMAEG intervening. "
                                  "PUCO decision expected summer 2027.")
+    # Friday refresh 2026-11-17: Staff incompleteness finding, waiver denial,
+    # OEG intervention (per the refresh note; the 11/16 supplemental filing
+    # status is tracked on the milestone, not here).
+    c0965 = db.query(Case).filter(Case.docket == "26-0965-GA-AIR").first()
+    if c0965 and "not complete" not in (c0965.notes or ""):
+        c0965.notes = ((c0965.notes or "") +
+                       " Staff Review and Recommendation 11/09/2026 found the "
+                       "application not complete. ALJ Entry 11/10/2026 denied "
+                       "Columbia's partial-waiver request and required "
+                       "supplemental documentation (EJO-4/EJO-5, corrected "
+                       "Exhibit F Attachment A, TLS-3) by 11/16/2026; filing "
+                       "unverified as of 11/17/2026. Ohio Energy Group moved "
+                       "to intervene 11/09/2026.")
+    # DIS verification 2026-11-17: the supplementals WERE filed 11/16/2026.
+    # Correct the sentence seeded earlier today (idempotent; no-op once
+    # corrected) and fix the exhibit name — DIS calls it Attachment 1.
+    if c0965 and "filing unverified as of 11/17/2026" in (c0965.notes or ""):
+        c0965.notes = c0965.notes.replace(
+            "Exhibit F Attachment A, TLS-3) by 11/16/2026; filing unverified "
+            "as of 11/17/2026.",
+            "Exhibit F Attachment 1, TLS-3) by 11/16/2026; filed 11/16/2026 "
+            "by Eric B. Gallon (six Gallon filings, plus two Pritchard "
+            "filings). Verified on DIS 11/17/2026.")
     # As-filed numbers from the 10/19/2026 application (DIS DocID
     # 160ef78a-38ef-4a3b-8b6d-ec9ff1bbb01e), read 10/20/2026:
     # - Three forecasted test years (TYRP): FTY1 = CY2028, FTY2 = CY2029, FTY3 = CY2030.
@@ -1493,6 +1616,15 @@ def seed():
               "Stipulation and Recommendation filed 11/05/2026; testimony in "
               "support due 11/09/2026; evidentiary hearing 11/12/2026 "
               "(10 AM, Room 11-A).")
+    # Friday refresh 2026-11-17: 11/12 hearing held; no order as of 11/17.
+    c0974 = db.query(Case).filter(Case.docket == "26-0974-EL-SSO").first()
+    if c0974 and "Hearing held 11/12/2026" not in (c0974.notes or ""):
+        c0974.notes = ((c0974.notes or "") +
+                       " Hearing held 11/12/2026 (10 AM, Room 11-A); no order, "
+                       "entry, or transcript posted as of 11/17/2026 (DIS "
+                       "unverified). Only post-hearing filing known: 11/12/2026 "
+                       "Notice of Appearance of Additional Counsel (Proano for "
+                       "Ohio Energy Leadership Council).")
     get_or_create_case(
         db, "26-0755-EL-ATA", duke_elec, case_type="other", status="pending",
         notes="Tier 2 docket record — milestones only, no rate-case build. "
@@ -1501,6 +1633,20 @@ def seed():
               "data-center payment of dedicated line-extension/substation costs). "
               "Comments filed 10/22/2026. "
               "Next milestone: replies and interventions due 11/12/2026.")
+    # Friday refresh 2026-11-17: 11/12 reply comments and Staff position.
+    c0755 = db.query(Case).filter(Case.docket == "26-0755-EL-ATA").first()
+    if c0755 and "Reply comments filed 11/12/2026" not in (c0755.notes or ""):
+        c0755.notes = ((c0755.notes or "") +
+                       " Reply comments filed 11/12/2026 by 11 parties; ELPC "
+                       "and RESA moved to intervene 11/12/2026; City of "
+                       "Cincinnati moved to intervene out of time 11/13/2026. "
+                       "PUCO Staff reply comments: no minimum stay is needed "
+                       "for data-center SSO customers — 'Rate DC customers "
+                       "should procure generation from a CRES as expeditiously "
+                       "as possible' — and Staff would support the AES SSO "
+                       "settlement's data-center SSO design at Duke "
+                       "(EnergyChoiceMatters, Nov 13, 2026). No new date, "
+                       "entry, or order. Still OPEN.")
     get_or_create_case(
         db, "26-0505-EL-FOR", aes, case_type="other", status="pending",
         notes="Tier 2 docket record — milestones only, no rate-case build. "
@@ -1527,11 +1673,76 @@ def seed():
             ensure_intervenor_position(db, c, intervenor, issue, summary,
                                        value, doc, sdate, notes)
 
+    # Nov 17, 2026 DIS new-case sweep: same Tier 2 pattern, driven by
+    # the SWEEP_TIER2_NOV17 constant so main.py's startup migration
+    # shares it (no duplicated notes to drift).
+    for docket, util_name, notes in SWEEP_TIER2_NOV17:
+        u = db.query(Utility).filter(Utility.name == util_name).first()
+        if u:
+            get_or_create_case(db, docket, u, case_type="other",
+                               status="pending", notes=notes)
+
+    # DIS verification 2026-11-17 (live check ~3:05 PM ET): the Columbia
+    # 11/16 supplementals WERE filed. Rename the milestone seeded earlier
+    # today under its "PAST DUE, filing unverified" label BEFORE the
+    # PHASE1 loop runs, so ensure_milestone (match on case + label + date)
+    # finds the renamed row instead of creating a duplicate. No-op on
+    # fresh DBs and on re-runs once corrected.
+    _c0965 = db.query(Case).filter(Case.docket == "26-0965-GA-AIR").first()
+    if _c0965:
+        _m0965 = db.query(Milestone).filter(
+            Milestone.case_id == _c0965.id,
+            Milestone.label.like("%PAST DUE, filing unverified%"),
+            Milestone.due_date == "2026-11-16").first()
+        if _m0965:
+            _m0965.label = ("Supplemental documentation filed (EJO-4/EJO-5, "
+                            "corrected Exhibit F Attachment 1, TLS-3)")
+            _m0965.kind = "filing"
+            _m0965.notes = ("Filed 11/16/2026 by Eric B. Gallon for Columbia "
+                            "Gas of Ohio — six Gallon filings: Confidential "
+                            "Attachment EJO-4 and EJO-5; Confidential Rate of "
+                            "Return Summary Schedules D-1.B through D-5.B; "
+                            "Confidential Application — Exhibit F Attachment 1; "
+                            "Confidential Testimony — Attachment TLS-3 "
+                            "(Shaeffer); public versions of Exhibit F "
+                            "Attachment 1 and NiSource Schedule Ds. Also filed "
+                            "11/16/2026 by Matthew R. Pritchard for Columbia: "
+                            "Supplemental Information for Schedules B-3.2, "
+                            "B-3.3, B-4, C-3.2, C-3.3, C-3.5, C-3.6, E-3.3, "
+                            "E-4.1, E-4.2 and Schedules E-2.2 and E-2.3. "
+                            "Verified on DIS 11/17/2026; Pritchard filings "
+                            "verified on DIS 11/20/2026.")
+            # Flush now: SessionLocal has autoflush=False, so without this
+            # the loop below would not see the renamed row and would
+            # create a duplicate under the new label.
+            db.flush()
     # Phase 1 milestones (2026-10-29): dated obligations on open cases.
     for docket, label, due, kind, notes in PHASE1_MILESTONES:
         mc = db.query(Case).filter(Case.docket == docket).first()
         if mc:
             ensure_milestone(db, mc, label, due, kind, notes)
+
+    # Friday refresh 2026-11-17: mark the two 11/12 past milestones as done.
+    # (ensure_milestone is create-if-missing only, so the held/filed fact
+    # is recorded on the milestone notes here, idempotently.)
+    m0974 = db.query(Milestone).join(Case).filter(
+        Case.docket == "26-0974-EL-SSO",
+        Milestone.label == "Evidentiary hearing (10 AM, Room 11-A)",
+        Milestone.due_date == "2026-11-12").first()
+    if m0974 and "Held 11/12/2026" not in (m0974.notes or ""):
+        m0974.notes = ((m0974.notes + " " if m0974.notes else "") +
+                       "Held 11/12/2026; no order posted as of 11/17/2026 "
+                       "(DIS unverified).")
+    m0755 = db.query(Milestone).join(Case).filter(
+        Case.docket == "26-0755-EL-ATA",
+        Milestone.label == "Replies and interventions due",
+        Milestone.due_date == "2026-11-12").first()
+    if m0755 and "Filed 11/12/2026" not in (m0755.notes or ""):
+        m0755.notes = ((m0755.notes + " " if m0755.notes else "") +
+                       "Filed 11/12/2026: reply comments by 11 parties; "
+                       "ELPC/RESA interventions; City of Cincinnati out-of-"
+                       "time intervention 11/13/2026. Staff: no minimum stay; "
+                       "data centers to CRES as expeditiously as possible.")
 
     # Gas position extraction (2026-10-29): positions for the seven gas
     # cases that had case rows but no build. Upsert is idempotent.

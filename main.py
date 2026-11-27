@@ -33,6 +33,7 @@ app.mount("/static", StaticFiles(directory=os.path.join(os.path.dirname(__file__
 UTILITY_LOGOS = {
     "AES Ohio": "aes.svg",
     "AEP Ohio": "aep.svg",
+    "AEP Ohio Transmission Company": "aep.svg",
     "Duke Energy Ohio (Electric)": "duke.svg",
     "Duke Energy Ohio (Gas)": "duke.svg",
     "FirstEnergy": "firstenergy.svg",
@@ -229,6 +230,17 @@ def startup():
             # seed.py so existing production DBs pick the sweep up on
             # startup. Create-if-missing, same as the pilot above.
             for docket, util_name, notes in seed_module.SWEEP_TIER2:
+                u = db.query(Utility).filter(Utility.name == util_name).first()
+                if u and not db.query(Case).filter(Case.docket == docket).first():
+                    db.add(Case(docket=docket, utility_id=u.id,
+                                case_type="other", status="pending", notes=notes))
+            # Nov 17, 2026 DIS new-case sweep: shared with seed.py so
+            # existing production DBs pick the new cases up on startup.
+            # Create-if-missing, same as above. The AEP Ohio Transmission
+            # Company utility is created first so its case (26-1078-EL-BNR)
+            # is not skipped on DBs seeded before it existed.
+            seed_module.get_or_create_utility(db, "AEP Ohio Transmission Company")
+            for docket, util_name, notes in seed_module.SWEEP_TIER2_NOV17:
                 u = db.query(Utility).filter(Utility.name == util_name).first()
                 if u and not db.query(Case).filter(Case.docket == docket).first():
                     db.add(Case(docket=docket, utility_id=u.id,
