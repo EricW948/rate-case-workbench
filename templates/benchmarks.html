@@ -27,7 +27,7 @@
   <p class="muted" style="margin-top:-6px">Coverage: {{ coverage.shown }} of {{ coverage.total }} {% if sector == "all" %}rate cases{% else %}{{ sector }} cases{% endif %} have an as-filed position on file.{% if coverage.dropped %} Not benchmarked yet — positions not extracted: {% for c in coverage.dropped %}<a href="/cases/{{ c.id }}">{{ c.docket }}</a>{% if not loop.last %}, {% endif %}{% endfor %}. Their case pages carry what the record states.{% endif %}</p>
   {% if rows %}
   <div class="wrap"><table>
-    <tr><th>Utility</th><th>Case</th><th>Asked</th><th>Granted</th><th>Haircut</th><th>Asked ROE</th><th>Granted ROE</th><th>Give</th><th>Equity</th><th>Rate base</th></tr>
+    <tr><th>Utility</th><th>Case</th><th>Asked</th><th>Granted</th><th>Haircut</th><th>Asked ROE</th><th>Granted ROE</th><th>Give</th><th>Equity</th><th>Rate base</th><th>10 bps =</th></tr>
     {% for r in rows %}
     <tr>
       <td><strong>{{ r.utility.name }}</strong></td>
@@ -40,10 +40,11 @@
       <td>{% if r.give_roe is not none %}{{ "%+.2f"|format(r.give_roe) }} pp{% else %}—{% endif %}</td>
       <td>{% if r.asked.equity_ratio is not none %}{{ "%.2f"|format(r.asked.equity_ratio) }}%{% if r.final and r.final.equity_ratio is not none %} → {{ "%.2f"|format(r.final.equity_ratio) }}%{% endif %}{% else %}—{% endif %}</td>
       <td>{% if r.final and r.final.rate_base is not none %}${{ "%.1f"|format(r.final.rate_base) }}M{% elif r.asked.rate_base is not none %}${{ "%.1f"|format(r.asked.rate_base) }}M{% else %}—{% endif %}</td>
+      <td>{% if r.bps is not none %}${{ "%.2f"|format(r.bps) }}M{% else %}—{% endif %}</td>
     </tr>
     {% endfor %}
   </table></div>
-  <p class="muted">Haircut = granted minus asked; negative means the utility got less than it asked for. Stipulations are settlements, not final orders — AES 25-0958's stipulated figures are shown as granted but still await a Commission decision.</p>
+  <p class="muted">Haircut = granted minus asked; negative means the utility got less than it asked for. Stipulations are settlements, not final orders — AES 25-0958's stipulated figures are shown as granted but still await a Commission decision. 10 bps = the annual revenue requirement of ten basis points of ROE on the as-filed TY1 position, grossed up for income taxes (21% federal default); blank where rate base or equity ratio is not on file.</p>
   {% else %}
   <p class="muted" style="margin-bottom:0">No as-filed positions on file for this sector yet.</p>
   {% endif %}

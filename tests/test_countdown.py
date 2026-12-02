@@ -62,5 +62,7 @@ def test_countdown_page_renders(db):
         r = client.get("/countdown")
         assert r.status_code == 200
         assert "Next-filing countdown" in r.text
-        assert "26-0974-EL-SSO" in r.text
-        assert "2026-11-12" in r.text
+        assert "26-0347-EL-AIR" in r.text
+        # Nearest dated item after the 11/30 Staff report filed: AES 26-0505
+        # motions to intervene due 12/07. Ages as dates pass (see Phase 1 notes).
+        assert "2026-12-07" in r.text

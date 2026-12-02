@@ -18,10 +18,10 @@ def counts(db):
 def test_seed_is_idempotent(db):
     seed.seed()
     first = counts(db)
-    assert first["utilities"] == 8
-    # 18 rate cases + 47 Tier 2 open-docket records (3 pilot + 44 sweep)
-    assert first["cases"] == 65
-    assert first["positions"] == 58, first  # was 41 (stale) before the gas extraction added 14
+    assert first["utilities"] == 9
+    # 18 rate cases + 62 Tier 2 open-docket records (3 pilot + 44 sweep + 12 Nov 17 sweep + 3 Nov 27 sweep)
+    assert first["cases"] == 80
+    assert first["positions"] == 58, first  # was 44 before the gas extraction added 14
     assert first["riders"] == 157, first
     assert first["documents"] == 10, first
     assert first["earned_roe"] == 6, first

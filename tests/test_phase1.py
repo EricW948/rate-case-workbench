@@ -73,16 +73,16 @@ def test_bridge_absent_for_asked_only_case(db):
 
 def test_milestones_seed_and_startup_idempotent(db):
     """Seed path and production path (startup migration, run twice) each
-    yield exactly the nineteen Phase 1 milestones, no duplicates."""
+    yield exactly the twenty-eight Phase 1 milestones, no duplicates."""
     import main
     from models import Milestone
     seed.seed()
     db.expire_all()
-    assert db.query(Milestone).count() == 19
+    assert db.query(Milestone).count() == 28
     main.startup()
     main.startup()
     db.expire_all()
-    assert db.query(Milestone).count() == 19
+    assert db.query(Milestone).count() == 28
     m = db.query(Milestone).filter(
         Milestone.due_date == "2026-11-12",
         Milestone.label.like("%Room 11-A%")).first()
@@ -103,7 +103,9 @@ def test_deadlines_page_and_dashboard(db):
         d = client.get("/")
         assert d.status_code == 200
         assert "Upcoming deadlines" in d.text
-        assert "2026-11-30" in d.text
+        # FE Staff report due 11/30 filed 11/30; next up is AES 26-0505
+        # motions due 12/07. Ages as dates pass (see Phase 1 notes).
+        assert "2026-12-07" in d.text
 
 
 def test_upcoming_deadlines_sorted(db):
@@ -114,10 +116,12 @@ def test_upcoming_deadlines_sorted(db):
     assert len(ups) == 5
     dates = [u["date"] for u in ups]
     assert dates == sorted(dates)
-    # Nearest dated item as of the Nov 17 refresh: FirstEnergy 26-0347
-    # Staff report due 11/30. This assertion ages as dates pass (see
+    # Nearest dated items as of the Dec 2 refresh: FE Cleveland hearing
+    # 12/02 (today), then AES 26-0505 motions to intervene due 12/07 and
+    # Duke local hearings 12/10. This assertion ages as dates pass (see
     # Phase 1 notes).
-    assert dates[0] == "2026-11-30"
+    assert "2026-12-07" in dates
+    assert "2026-12-10" in dates
 
 
 def test_benchmark_coverage_names_the_gap(db):
@@ -152,3 +156,65 @@ def test_benchmark_coverage_names_the_gap(db):
         assert g.status_code == 200
         assert "Coverage: 8 of 9" in g.text
         assert "99-9999-GA-AIR" in g.text
+
+
+def test_dollars_per_10bps():
+    """$ per 10 bps = rate base x equity share x 0.10%, grossed up at 21%."""
+    from models import ThreeWayPosition
+    import main
+    # AES 25-0958 stipulation TY1: $1,801.83M x 53.37% -> $1.22M grossed up
+    # (pre-tax would be $0.96M; the gross-up is the difference).
+    p = ThreeWayPosition(rate_base=1801.83, equity_ratio=53.37)
+    assert abs(main.dollars_per_10bps(p) - 1.22) < 0.01
+    assert abs(main.dollars_per_10bps(p) - 0.96) > 0.2
+    # A position's own tax rate overrides the 21% default.
+    p25 = ThreeWayPosition(rate_base=1801.83, equity_ratio=53.37, tax_rate=25.0)
+    assert abs(main.dollars_per_10bps(p25)
+               - 1801.83 * 0.5337 * 0.001 / 0.75) < 0.01
+    # Missing inputs -> None, never a guessed number.
+    assert main.dollars_per_10bps(None) is None
+    assert main.dollars_per_10bps(ThreeWayPosition(equity_ratio=53.37)) is None
+    assert main.dollars_per_10bps(ThreeWayPosition(rate_base=1801.83)) is None
+
+
+def test_benchmark_bps_blank_where_equity_unstated(db):
+    """AES as-filed TY1 carries rate base but no equity ratio (the ~52% is
+    implied, not stated), so the benchmarks $ per 10 bps is blank by design."""
+    seed.seed()
+    db.expire_all()
+    row = _aes_2598_row(db)
+    assert row["bps"] is None
+
+
+def test_eps_translation_carries_bps(db):
+    """AES 25-0958: staff TY1 $1.12M and stipulation TY1 $1.22M per 10 bps;
+    as-filed is blank (no stated equity ratio)."""
+    seed.seed()
+    db.expire_all()
+    import main
+    from models import Case
+    c = db.query(Case).filter(Case.docket == "25-0958-EL-AIR").first()
+    eps = main.eps_translation(db, c)
+    assert eps["rows"][0]["bps"] is None
+    assert abs(eps["rows"][1]["bps"] - 1.12) < 0.01
+    assert abs(eps["rows"][2]["bps"] - 1.22) < 0.01
+    # No shares on file for AES, so no per-share figure — not invented.
+    assert eps["rows"][2]["bps_eps"] is None
+
+
+def test_case_page_shows_bps(db):
+    """Case detail renders the $ per 10 bps row, including the $1.22M
+    stipulation TY1 figure; benchmarks carries the column header."""
+    seed.seed()
+    from fastapi.testclient import TestClient
+    import main
+    from models import Case
+    c = db.query(Case).filter(Case.docket == "25-0958-EL-AIR").first()
+    with TestClient(main.app) as client:
+        r = client.get(f"/cases/{c.id}")
+        assert r.status_code == 200
+        assert "$ per 10 bps of ROE" in r.text
+        assert "$1.22M/yr" in r.text
+        b = client.get("/benchmarks")
+        assert b.status_code == 200
+        assert "10 bps =" in b.text

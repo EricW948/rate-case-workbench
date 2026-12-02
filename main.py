@@ -245,6 +245,14 @@ def startup():
                 if u and not db.query(Case).filter(Case.docket == docket).first():
                     db.add(Case(docket=docket, utility_id=u.id,
                                 case_type="other", status="pending", notes=notes))
+            # Nov 27, 2026 DIS sweep + Columbia alt-regulation follow-up:
+            # shared with seed.py so existing production DBs pick the new
+            # cases up on startup. Create-if-missing, same as above.
+            for docket, util_name, notes in seed_module.SWEEP_TIER2_NOV27:
+                u = db.query(Utility).filter(Utility.name == util_name).first()
+                if u and not db.query(Case).filter(Case.docket == docket).first():
+                    db.add(Case(docket=docket, utility_id=u.id,
+                                case_type="other", status="pending", notes=notes))
             # Phase 1 deadline machine (2026-10-29): structured milestones for
             # open cases, shared with seed.py so existing production DBs get
             # the same calendar. Create-if-missing, same as Tier 2 above.
@@ -255,6 +263,48 @@ def startup():
                         Milestone.due_date == due).first():
                     db.add(Milestone(case_id=mc.id, label=label, due_date=due,
                                      kind=kind, notes=notes))
+            # One-time corrections for milestone notes on existing DBs
+            # (ensure_milestone is create-if-missing only, so note updates
+            # need explicit blocks). Mirrors seed.py; both are idempotent.
+            # (a) Columbia 11/16/2026 supplementals: rename the milestone
+            # seeded 11/17 under its "PAST DUE, filing unverified" label.
+            # The seed.py rename never reached production (seed() only runs
+            # on empty DBs) — this block applies it on startup.
+            _c0965 = db.query(Case).filter(Case.docket == "26-0965-GA-AIR").first()
+            if _c0965:
+                _m0965 = db.query(Milestone).filter(
+                    Milestone.case_id == _c0965.id,
+                    Milestone.label.like("%PAST DUE, filing unverified%"),
+                    Milestone.due_date == "2026-11-16").first()
+                if _m0965:
+                    _m0965.label = ("Supplemental documentation filed (EJO-4/EJO-5, "
+                                    "corrected Exhibit F Attachment 1, TLS-3)")
+                    _m0965.kind = "filing"
+                    _m0965.notes = ("Filed 11/16/2026 by Eric B. Gallon for Columbia "
+                                    "Gas of Ohio — six Gallon filings: Confidential "
+                                    "Attachment EJO-4 and EJO-5; Confidential Rate of "
+                                    "Return Summary Schedules D-1.B through D-5.B; "
+                                    "Confidential Application — Exhibit F Attachment 1; "
+                                    "Confidential Testimony — Attachment TLS-3 "
+                                    "(Shaeffer); public versions of Exhibit F "
+                                    "Attachment 1 and NiSource Schedule Ds. Also filed "
+                                    "11/16/2026 by Matthew R. Pritchard for Columbia: "
+                                    "Supplemental Information for Schedules B-3.2, "
+                                    "B-3.3, B-4, C-3.2, C-3.3, C-3.5, C-3.6, E-3.3, "
+                                    "E-4.1, E-4.2 and Schedules E-2.2 and E-2.3. "
+                                    "Verified on DIS 11/17/2026; Pritchard filings "
+                                    "verified on DIS 11/20/2026.")
+            # (b) AES 26-0505 11/23/2026 notice-of-intent deadline passed
+            # with zero notices filed.
+            _m0505 = db.query(Milestone).join(Case).filter(
+                Case.docket == "26-0505-EL-FOR",
+                Milestone.label == "Notice of intent to intervene due",
+                Milestone.due_date == "2026-11-23").first()
+            if _m0505 and "ZERO notices" not in (_m0505.notes or ""):
+                _m0505.notes = ((_m0505.notes + " " if _m0505.notes else "") +
+                                "Deadline passed with ZERO notices of intent to "
+                                "intervene filed in the docket as of 11/27/2026. "
+                                "Verified on DIS 11/27/2026.")
             # Phase 3 intervenor positions (2026-11-02 DIS extraction):
             # verified rows only, shared with seed.py. Create-if-missing
             # on case + intervenor + issue.
@@ -430,6 +480,22 @@ def _ty1_positions(db, case):
     return pos
 
 
+DEFAULT_TAX_RATE = 21.0  # federal statutory rate (percent) — the default
+# gross-up for $ per 10 bps; a position's own tax_rate overrides it.
+
+
+def dollars_per_10bps(p):
+    """Annual revenue requirement ($M) of 10 basis points of ROE, grossed
+    up for income taxes: rate base x equity share x 0.10% / (1 - tax rate).
+    None when rate base or equity ratio is missing — never a guessed number.
+    The gross-up matters because the filed revenue requirement pays income
+    taxes on the equity return; the pre-tax figure understates the stakes."""
+    if not p or p.rate_base is None or p.equity_ratio is None:
+        return None
+    t = p.tax_rate if p.tax_rate is not None else DEFAULT_TAX_RATE
+    return p.rate_base * (p.equity_ratio / 100.0) * 0.001 / (1 - t / 100.0)
+
+
 def benchmark_rows(db, sector="all"):
     """Phase 1: one row per case with an as-filed position — what was asked,
     what was granted, and the haircut. Pending cases show asked with granted
@@ -454,6 +520,7 @@ def benchmark_rows(db, sector="all"):
             "case": c, "utility": c.utility, "asked": af, "final": fn,
             "staff": pos.get("staff"),
             "haircut": haircut, "haircut_pct": haircut_pct, "give_roe": give_roe,
+            "bps": dollars_per_10bps(af),
         })
     rows.sort(key=lambda r: (r["utility"].name, r["case"].docket))
     granted_roes = [r["final"].roe for r in rows
@@ -505,13 +572,17 @@ def eps_translation(db, case):
     rows = []
     for stage in ("as_filed", "staff", "final_or_stip"):
         p = pos.get(stage)
-        earnings = eps = None
+        earnings = eps = bps = bps_eps = None
         if (p and p.rate_base is not None and p.equity_ratio is not None
                 and p.roe is not None):
             earnings = p.rate_base * (p.equity_ratio / 100.0) * (p.roe / 100.0)
             if shares:
                 eps = earnings / shares
-        rows.append({"stage": stage, "earnings": earnings, "eps": eps})
+        bps = dollars_per_10bps(p)
+        if bps is not None and shares:
+            bps_eps = bps / shares
+        rows.append({"stage": stage, "earnings": earnings, "eps": eps,
+                     "bps": bps, "bps_eps": bps_eps})
     give_earnings = give_eps = None
     if rows[0]["earnings"] is not None and rows[2]["earnings"] is not None:
         give_earnings = rows[2]["earnings"] - rows[0]["earnings"]
@@ -1291,8 +1362,12 @@ def case_detail(request: Request, case_id: int, db: Session = Depends(get_db)):
     lens = request.query_params.get("lens", "regulatory")
     if lens not in ("regulatory", "executive"):
         lens = "regulatory"
+    grid = position_grid(db, case)
+    bps_grid = {period: {stage: dollars_per_10bps(pos)
+                         for stage, pos in cols}
+                for period, cols in grid.items()}
     return templates.TemplateResponse(request, "case_detail.html", {
-        "request": request, "case": case, "grid": position_grid(db, case),
+        "request": request, "case": case, "grid": grid, "bps_grid": bps_grid,
         "stage_labels": STAGE_LABELS, "status_labels": STATUS_LABELS,
         "type_labels": TYPE_LABELS, "dis_url": dis_url, "is_docket": is_docket,
         "bridge": settlement_bridge(db, case), "kind_labels": KIND_LABELS,

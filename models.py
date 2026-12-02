@@ -87,6 +87,8 @@ class ThreeWayPosition(Base):
     capital_structure = Column(String(120))  # free text, e.g. "49.12% debt / 50.88% equity"
     equity_ratio = Column(Float)          # percent equity, e.g. 50.88 — powers scenario math
     cost_of_debt = Column(Float)          # percent, pre-tax — powers scenario math
+    tax_rate = Column(Float)              # percent, e.g. 21.0 — composite income-tax rate
+    # for grossing up the equity return; None means the 21% federal default
     rate_base = Column(Float)              # $M
     opex = Column(Float)                   # $M operating expenses — powers scenario math
     depreciation = Column(Float)           # $M depreciation expense — powers scenario math

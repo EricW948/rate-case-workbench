@@ -54,7 +54,8 @@ def init_db():
         if "operating_company" not in rcols:
             conn.exec_driver_sql("ALTER TABLE tariffs_riders ADD COLUMN operating_company VARCHAR(200)")
         pcols = [r[1] for r in conn.exec_driver_sql("PRAGMA table_info(three_way_positions)").fetchall()]
-        for col in ("equity_ratio", "cost_of_debt", "opex", "depreciation", "taxes"):
+        for col in ("equity_ratio", "cost_of_debt", "opex", "depreciation", "taxes",
+                    "tax_rate"):
             if col not in pcols:
                 conn.exec_driver_sql(f"ALTER TABLE three_way_positions ADD COLUMN {col} FLOAT")
 

@@ -89,14 +89,22 @@ def ensure_milestone(db, case, label, due_date, kind="deadline", notes=None):
 # Phase 1 (2026-10-29): dated obligations on open cases, from tracked dockets.
 # Never invent dates: AES 25-0958 (decision date unknown) and Columbia 26-0965
 # (no dated milestones on record) have none.
+# Nov 27 refresh (2026-12-02): Duke deposition notices 11/23, Columbia Staff R&R
+# 11/23, AES 26-0974 transcript 11/23, FE Staff report filed 11/30, Duke
+# prehearing 01/06/2027, Duke Gas dates (Staff report 01/11, prehearing 03/16,
+# hearing 03/30), FE prehearing 02/18/2027.
 PHASE1_MILESTONES = [
     ("26-0974-EL-SSO", "Testimony in support of stipulation due", "2026-11-09", "testimony", "Stipulation and Recommendation filed 11/05/2026; ALJ Entry orders supporting testimony by 11/09/2026."),
     ("26-0974-EL-SSO", "Evidentiary hearing (10 AM, Room 11-A)", "2026-11-12", "hearing", "AES SSO evidentiary hearing."),
     ("26-0755-EL-ATA", "Replies and interventions due", "2026-11-12", "comments", "Duke Rate DC replies and interventions due."),
     ("26-0965-GA-AIR", "Supplemental documentation filed (EJO-4/EJO-5, corrected Exhibit F Attachment 1, TLS-3)", "2026-11-16", "filing", "Filed 11/16/2026 by Eric B. Gallon for Columbia Gas of Ohio — six Gallon filings: Confidential Attachment EJO-4 and EJO-5; Confidential Rate of Return Summary Schedules D-1.B through D-5.B; Confidential Application — Exhibit F Attachment 1; Confidential Testimony — Attachment TLS-3 (Shaeffer); public versions of Exhibit F Attachment 1 and NiSource Schedule Ds. Also filed 11/16/2026 by Matthew R. Pritchard for Columbia: Supplemental Information for Schedules B-3.2, B-3.3, B-4, C-3.2, C-3.3, C-3.5, C-3.6, E-3.3, E-4.1, E-4.2 and Schedules E-2.2 and E-2.3. Verified on DIS 11/17/2026; Pritchard filings verified on DIS 11/20/2026."),
     ("25-1097-GA-AIR", "Post-hearing reply briefs filed", "2026-11-20", "filing", "OCC Reply Brief in Opposition to the Stipulation (19 pp.); Enbridge Post-Hearing Reply Brief (56 pp.); NOPEC Reply Brief (16 pp.); Staff Reply Brief (24 pp.). Verified on DIS 11/20/2026."),
-    ("26-0505-EL-FOR", "Notice of intent to intervene due", "2026-11-23", "deadline", "Per ALJ Entry 10/14/2026 (Fayne). Verified on DIS 11/20/2026."),
+    ("26-0505-EL-FOR", "Notice of intent to intervene due", "2026-11-23", "deadline", "Per ALJ Entry 10/14/2026 (Fayne). Verified on DIS 11/20/2026. Deadline passed with ZERO notices of intent to intervene filed in the docket as of 11/27/2026. Verified on DIS 11/27/2026."),
+    ("26-0132-EL-AIR", "Notices of Deposition Duces Tecum filed", "2026-11-23", "filing", "Six notices by Tammy M. Meyer for Duke Energy Ohio: Walmart Inc. (6 pp.); The Kroger Co. (6 pp.); University of Cincinnati (6 pp.); Ohio Energy Leadership Council (6 pp.); Ohio Manufacturers' Association Energy Group (6 pp.); Office of the Ohio Consumers' Counsel (7 pp.). Verified on DIS 11/27/2026."),
+    ("26-0965-GA-AIR", "Staff Review and Recommendation filed \u2014 application complete", "2026-11-23", "filing", "Filed 11/23/2026 by Matthew D. Snider for PUCO Staff, 3 pp.; Staff finds Columbia cured the deficiencies in its 11/09/2026 completeness letter and recommends the Commission find the application complete under R.C. 4903.27, 4909.19(C), 4909.193, and 4904.421. No Commission entry adopting the recommendation and no intervention ruling as of 11/27/2026. Verified on DIS 11/27/2026."),
+    ("26-0974-EL-SSO", "Transcript of 11/12/2026 hearing filed", "2026-11-23", "filing", "Filed 11/23/2026 by Ken Spencer for Armstrong & Okey, Inc., 23 pp. No order after 11/12/2026. Verified on DIS 11/27/2026."),
     ("26-0347-EL-AIR", "PUCO Staff report due", "2026-11-30", "deadline", "Per July 1, 2026 ALJ Entry (DocID e6d8d067-4428-4042-8b54-3bc709c57e00). Not yet filed as of 11/17/2026. Verified on DIS 11/17/2026."),
+    ("26-0347-EL-AIR", "PUCO Staff report filed", "2026-11-30", "filing", "Staff Report of Investigation filed 11/30/2026 at 2:39 PM by Matthew D. Snider for PUCO Staff, 1,523 pp. (DocID 16a8479d-75e5-4145-8d42-197e521fb25c). Staff positions not yet extracted into the three-way comparison \u2014 as-filed positions stand until then. Verified on DIS 12/02/2026."),
     ("26-0132-EL-AIR", "Local public hearing \u2014 Middletown (6 PM)", "2026-12-01", "hearing", "Duke Energy Ohio (Electric) local public hearing."),
     ("26-0347-EL-AIR", "Local public hearing \u2014 Cleveland (5 PM)", "2026-12-02", "hearing", "Lausche State Office Building, Plaza Level, 615 W. Superior Ave., Cleveland. ALJ Entry 11/05/2026."),
     ("26-0505-EL-FOR", "Motions to intervene due", "2026-12-07", "deadline", "Per ALJ Entry 10/14/2026 (Fayne). Verified on DIS 11/20/2026."),
@@ -106,9 +114,14 @@ PHASE1_MILESTONES = [
     ("26-0347-EL-AIR", "Local public hearing \u2014 Toledo (6 PM)", "2026-12-17", "hearing", "First Floor, Commissioners' Hearing Room, One Government Center, Toledo (room corrected 11/06/2026 \u2014 not Suite 800). ALJ Entry 11/05/2026."),
     ("26-0505-EL-FOR", "Discovery cutoff", "2026-12-28", "deadline", "AES forecast discovery cutoff."),
     ("26-0505-EL-FOR", "Staff testimony due", "2027-01-05", "testimony", "AES forecast Staff testimony due."),
+    ("26-0132-EL-AIR", "Prehearing conference", "2027-01-06", "hearing", "10:00 a.m., Hearing Room 11-A, 180 East Broad St., Columbus. Per 05/13/2026 Attorney Examiner Entry. Verified on DIS 11/27/2026."),
+    ("26-0635-GA-AIR", "PUCO Staff report due", "2027-01-11", "deadline", "Per 08/12/2026 Attorney Examiner Entry. Verified on DIS 11/27/2026."),
     ("26-0505-EL-FOR", "Evidentiary hearing", "2027-01-12", "hearing", "AES forecast evidentiary hearing."),
     ("26-0132-EL-AIR", "Evidentiary hearing", "2027-01-20", "hearing", "Docket states no start time; 10 AM is the standard PUCO start \u2014 verify."),
+    ("26-0347-EL-AIR", "Prehearing conference", "2027-02-18", "hearing", "10:00 a.m., Hearing Room 11-A, 180 East Broad St., Columbus. Per 07/01/2026 Attorney Examiner Entry. Verified on DIS 11/27/2026."),
     ("26-0347-EL-AIR", "Evidentiary hearing commences", "2027-03-01", "hearing", "ALJ Entry 11/05/2026."),
+    ("26-0635-GA-AIR", "Prehearing conference", "2027-03-16", "hearing", "10:00 a.m., Hearing Room 11-C, 180 East Broad St., Columbus. Per 08/12/2026 Attorney Examiner Entry. Verified on DIS 11/27/2026."),
+    ("26-0635-GA-AIR", "Evidentiary hearing", "2027-03-30", "hearing", "10:00 a.m., offices of the Commission. Per 08/12/2026 Attorney Examiner Entry. Verified on DIS 11/27/2026."),
 ]
 
 
@@ -461,6 +474,38 @@ SWEEP_TIER2_NOV17 = [
      "Temporary 138 kV Switch Project; expedited review requested, "
      "filed by Lawrence B. Hughes. DIS open date 11/17/2026. "
      "Verified on DIS 11/17/2026."),
+]
+
+
+# Nov 27, 2026 DIS new-case sweep + follow-up: same Tier 2 pattern as the
+# Nov 17 sweep, driven by this constant so main.py's startup migration
+# shares it (no duplicated notes to drift). 26-1089 is the only new
+# in-scope proceeding opened 11/21–11/27/2026; 26-0227/26-0228 are the
+# Columbia alternative-form-of-regulation dockets confirmed open and
+# post-hearing in the Nov 20 follow-up (DIS open dates not stated in
+# that check — left out, never inferred).
+SWEEP_TIER2_NOV27 = [
+    ("26-1089-EL-BNR", "AEP Ohio",
+     "Tier 2 docket record — milestones only, no rate-case build. "
+     "OPCo: Hyatt – Genoa 138 kV Line Relocation Project; construction "
+     "notification report (Pre-Application Notification Letter filed "
+     "11/24/2026; Construction Notice Report, Part I of I, filed "
+     "11/25/2026, both by Lawrence B. Hughes). DIS open date 11/24/2026. "
+     "Verified on DIS 11/27/2026."),
+    ("26-0227-GA-ALT", "Columbia Gas of Ohio",
+     "Tier 2 docket record — milestones only, no rate-case build. "
+     "Application for approval of an alternative form of regulation. "
+     "Joint Stipulation and Recommendation filed 10/26/2026; transcript "
+     "of hearing held 10/30/2026 filed 11/10/2026. Post-hearing, pending "
+     "a Commission order. DIS open date not stated in this check — do not "
+     "infer. Verified on DIS 11/27/2026."),
+    ("26-0228-GA-AAM", "Columbia Gas of Ohio",
+     "Tier 2 docket record — milestones only, no rate-case build. "
+     "Accounting authority companion to the alternative-form-of-regulation "
+     "application in 26-0227-GA-ALT. Transcript of hearing held 10/30/2026 "
+     "filed 11/10/2026. Post-hearing, pending a Commission order. DIS open "
+     "date not stated in this check — do not infer. Verified on DIS "
+     "11/27/2026."),
 ]
 
 
@@ -1682,6 +1727,14 @@ def seed():
             get_or_create_case(db, docket, u, case_type="other",
                                status="pending", notes=notes)
 
+    # Nov 27, 2026 DIS sweep + Columbia alt-regulation follow-up: same
+    # Tier 2 pattern, driven by SWEEP_TIER2_NOV27.
+    for docket, util_name, notes in SWEEP_TIER2_NOV27:
+        u = db.query(Utility).filter(Utility.name == util_name).first()
+        if u:
+            get_or_create_case(db, docket, u, case_type="other",
+                               status="pending", notes=notes)
+
     # DIS verification 2026-11-17 (live check ~3:05 PM ET): the Columbia
     # 11/16 supplementals WERE filed. Rename the milestone seeded earlier
     # today under its "PAST DUE, filing unverified" label BEFORE the
@@ -1743,6 +1796,20 @@ def seed():
                        "ELPC/RESA interventions; City of Cincinnati out-of-"
                        "time intervention 11/13/2026. Staff: no minimum stay; "
                        "data centers to CRES as expeditiously as possible.")
+
+    # Friday refresh 2026-11-27: the AES 26-0505 notice-of-intent deadline
+    # passed with zero notices filed. ensure_milestone is create-if-missing
+    # only, so the fact is recorded on the existing milestone's notes here,
+    # idempotently. (Fresh DBs get it from the PHASE1 list text directly.)
+    m0505 = db.query(Milestone).join(Case).filter(
+        Case.docket == "26-0505-EL-FOR",
+        Milestone.label == "Notice of intent to intervene due",
+        Milestone.due_date == "2026-11-23").first()
+    if m0505 and "ZERO notices" not in (m0505.notes or ""):
+        m0505.notes = ((m0505.notes + " " if m0505.notes else "") +
+                       "Deadline passed with ZERO notices of intent to "
+                       "intervene filed in the docket as of 11/27/2026. "
+                       "Verified on DIS 11/27/2026.")
 
     # Gas position extraction (2026-10-29): positions for the seven gas
     # cases that had case rows but no build. Upsert is idempotent.

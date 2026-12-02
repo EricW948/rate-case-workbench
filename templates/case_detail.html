@@ -68,6 +68,8 @@
       {% for stage, pos in cols %}<td>{% if pos and pos.capital_structure %}{{ pos.capital_structure }}{% else %}<span class="muted">-</span>{% endif %}</td>{% endfor %}</tr>
     <tr><td><strong>Rate base</strong></td>
       {% for stage, pos in cols %}<td>{% if pos and pos.rate_base is not none %}${{ "%.1f"|format(pos.rate_base) }}M{% else %}<span class="muted">-</span>{% endif %}</td>{% endfor %}</tr>
+    <tr><td><strong>$ per 10 bps of ROE</strong></td>
+      {% for stage, pos in cols %}<td>{% set b = bps_grid[period][stage] %}{% if b is not none %}${{ "%.2f"|format(b) }}M/yr{% else %}<span class="muted">-</span>{% endif %}</td>{% endfor %}</tr>
   </table>
   </div>
   {% for stage, pos in cols %}
@@ -75,6 +77,7 @@
   {% endfor %}
 </div>
 {% endfor %}
+<p class="muted">$ per 10 bps of ROE is the annual revenue requirement of ten basis points of return on equity, grossed up for income taxes (21% federal default; a position's own tax rate overrides it). Blank where rate base or equity ratio is not on file — Columbia 26-0965 states no rate base.</p>
 {% endif %}
 
 {% if bridge %}
@@ -106,6 +109,8 @@
       {% for r in eps.rows %}<td>{% if r.earnings is not none %}${{ "%.1f"|format(r.earnings) }}M{% else %}<span class="muted">-</span>{% endif %}</td>{% endfor %}</tr>
     <tr><td><strong>EPS</strong></td>
       {% for r in eps.rows %}<td>{% if r.eps is not none %}${{ "%.2f"|format(r.eps) }}{% else %}<span class="muted">-</span>{% endif %}</td>{% endfor %}</tr>
+    <tr><td><strong>10 bps of ROE</strong></td>
+      {% for r in eps.rows %}<td>{% if r.bps is not none %}${{ "%.2f"|format(r.bps) }}M{% if r.bps_eps is not none %} (${{ "%.3f"|format(r.bps_eps) }}/sh){% endif %}{% else %}<span class="muted">-</span>{% endif %}</td>{% endfor %}</tr>
     {% if eps.give_earnings is not none %}
     <tr><td><strong>Give (final &minus; asked)</strong></td><td colspan="3">{% if eps.give_earnings >= 0 %}+{% endif %}${{ "%.1f"|format(eps.give_earnings) }}M{% if eps.give_eps is not none %} ({% if eps.give_eps >= 0 %}+{% endif %}${{ "%.2f"|format(eps.give_eps) }} per share){% endif %}</td></tr>
     {% endif %}
